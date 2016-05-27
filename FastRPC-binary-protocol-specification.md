@@ -12,9 +12,11 @@ ZigZag encoding uses LSB for sign storage, the value of the signed integer is sh
 |---|---|
 | 0 | 0 |
 | 1 | 2 |
-| -1 | 3 |
+| -1 | 1 |
 | 2 | 4 |
-| -2 | 5 |
+| -2 | 3 |
+| 3 | 6 |
+| -3 | 5 |
 | ... | ... |
 
 ### Integer
