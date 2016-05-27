@@ -65,7 +65,7 @@ Member name is encoded in the UTF-8 encoding.
 | 01011 | NLEN (3 bits) | _num-items (NLEN+1 octets)_ |
 |---|---|---|
 
-Followed by ```num-members``` times ```VALUE```
+Followed by ```num-items``` times ```VALUE```
 
 
 ## The FastRPC protocol 1.0 specification
@@ -133,7 +133,7 @@ Binary data are sent as they are. Exact number of octets is stored data-size fie
 | 01010 | XXX | _num-members (1-4 means 1-4 octets)_ |
 |---|---|---|
 
-Followed by ```num-members``` *:
+Followed by ```num-members``` times:
 
 | _name-size (1 octet)_ | _name (1-255 octets)_ | VALUE |
 |---|---|---|
