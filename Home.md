@@ -4,35 +4,36 @@
 
 FastRPC 2.0 uses two new integer types (Integer8 positive and Integer8 negative) instead old integer.
 
-The main change, compared to protocol 1.0, is the use of Add field to encode integer size - Integer values (integer data type and size of multioctet types) are encoded in ```1 - 8``` octets and the additional type info (```000 - 111``` [```0-7```]) says the number of octets used (```1 - 8```).
+The main change, compared to protocol 1.0, is the use of Add field to encode integer size - Integer values (integer data type and size of multioctet types) are encoded in ```1 - 8``` octets and the additional type info (```000 - 111``` [```0-7```]) says the number of octets used (```1 - 8```), as depicted here:
 
-|Type: 5b | Add: 3b |
-|---|---|
+|Type: 5 bits | NLEN (3 bits) | _LEN (NLEN+1 octets)_ |
+|---|---|---|
+
 
 ### Integer8 positive
 
-| 00111 | XXX | _data (0-7 means 1-8 octets)_ |
+| 00111 | NLEN (3 bits) | _data (NLEN+1 octets)_ |
 |---|---|---|
 
 Absolute integer value stored in little endian convention. Additional type info says how much octets follows (1 - 8).
 
 ### Integer8 negative
 
-| 01000 | XXX | _data (0-7 means 1-8 octets)_ |
+| 01000 | NLEN (3 bits) | _data (NLEN+1 octets)_ |
 |---|---|---|
 
 Absolute integer value stored in little endian convention. Additional type info says how much octets follows (1 - 8).
 
 ### String
 
-| 00100 | XXX | _data-size (0-7 means 1-8 octets)_ | _data (data-size octets)_ |
+| 00100 | NLEN (3 bits) | _data-size (NLEN+1 octets)_ | _data (data-size octets)_ |
 |---|---|---|---|
 
 UTF-8 encoded not null terminated strings without any escaping. Additonal info specifies length of data-size field.
 
 ### Binary
 
-| 00110 | XXX | _data-size (0-7 means 1-8 octets)_ | _data (data-size octets)_ |
+| 00110 | NLEN (3 bits) | _data-size (NLEN+1 octets)_ | _data (data-size octets)_ |
 |---|---|---|---|
 
 Binary data are sent as they are. Exact number of octets is stored data-size field. No encoding is used. This type maps to Base64 data type of XML-RPC.
@@ -46,7 +47,7 @@ Null data type, carrying no value.
 
 ### Struct
 
-| 01010 | XXX | _num-members (0-7 means 1-8 octets)_ |
+| 01010 | NLEN (3 bits) | _num-members (NLEN+1 octets)_ |
 |---|---|---|
 
 
@@ -58,7 +59,7 @@ Member name is encoded in the UTF-8 encoding.
 
 ### Array
 
-| 01011 | XXX | _num-items (0-7 means 1-8 octets)_ |
+| 01011 | NLEN (3 bits) | _num-items (NLEN+1 octets)_ |
 |---|---|---|
 
 Followed by ```num-members``` times ```VALUE```
