@@ -1,5 +1,34 @@
 # FastRPC protocol specification
 
+## The FastRPC protocol 3.0 extension specification
+
+FastRPC 3.0 introduces two changes to the protocol - integer unification and timestamp field enlargement in DateTime type.
+
+The integer value is unified again under the originally used type ```00001b```, but uses zig-zag encoding for the value to avoid long octet streams for negative values.
+
+ZigZag encoding uses LSB for sign storage, the value of the signed integer is shifted left by one bit, and negated in case of negative integers.
+
+| Value | Encoded Value |
+|---|---|
+| 0 | 0 |
+| 1 | 2 |
+| -1 | 3 |
+| 2 | 4 |
+| -2 | 5 |
+| ... | ... |
+
+### Integer
+
+| 00001 | NLEN | _data (zigzag encoded signed integer, NLEN + 1 octets)_ |
+|---|---|---|
+
+### DateTime
+DateTime field now contains full 64bit timestamp in place of the original 32bit timestamp. The overall length of the data part is not 14 octets, plus one octet containing the type info.
+
+| 00101 | 000 | zone (8b) | unix timestamp (64b) | week day (3b) | sec (6b) | min (6b) | hour (5b) | day (5b) | month (4b) | year (11b) |
+|---|---|---|---|---|---|---|---|---|---|---|
+
+
 ## The FastRPC protocol 2.0 extension specification
 
 FastRPC 2.0 uses two new integer types (Integer8 positive and Integer8 negative) instead old integer.
