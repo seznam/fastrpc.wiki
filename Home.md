@@ -9,6 +9,9 @@ The main change, compared to protocol 1.0, is the use of Add field to encode int
 |Type: 5 bits | NLEN (3 bits) | _LEN (NLEN+1 octets)_ |
 |---|---|---|
 
+LEN is stored as an integer with all the zero bytes starting from MSB being cut off. 
+
+Example: number ```256``` is stored as ```0x39 0x00 0x01``` in stream.
 
 ### Integer8 positive
 
