@@ -4,7 +4,7 @@
 
 FastRPC 3.0 introduces two changes to the protocol - integer unification and timestamp field enlargement in DateTime type.
 
-The integer value is unified again under the originally used type ```00001b```, but uses zig-zag encoding for the value to avoid long octet streams for negative values.
+The integer value is unified again under the originally used type ```00001b```, but uses zig-zag encoding for the value to avoid long octet streams for negative values. The Integer8 types are deprecated, still handled, but should not be present in the stream.
 
 ZigZag encoding uses LSB for sign storage, the value of the signed integer is shifted left by one bit, and bitwise negated in case of negative integers.
 
