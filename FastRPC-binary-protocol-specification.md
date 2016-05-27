@@ -6,7 +6,7 @@ FastRPC 3.0 introduces two changes to the protocol - integer unification and tim
 
 The integer value is unified again under the originally used type ```00001b```, but uses zig-zag encoding for the value to avoid long octet streams for negative values.
 
-ZigZag encoding uses LSB for sign storage, the value of the signed integer is shifted left by one bit, and negated in case of negative integers.
+ZigZag encoding uses LSB for sign storage, the value of the signed integer is shifted left by one bit, and bitwise negated in case of negative integers.
 
 | Value | Encoded Value |
 |---|---|
