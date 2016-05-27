@@ -11,28 +11,28 @@ The main change, compared to protocol 1.0, is the use of Add field to encode int
 
 ### Integer8 positive
 
-| 00111 | XXX | data (0-7 means 1-8 octets) |
+| 00111 | XXX | _data (0-7 means 1-8 octets)_ |
 |---|---|---|
 
 Absolute integer value stored in little endian convention. Additional type info says how much octets follows (1 - 8).
 
 ### Integer8 negative
 
-| 01000 | XXX | data (0-7 means 1-8 octets) |
+| 01000 | XXX | _data (0-7 means 1-8 octets)_ |
 |---|---|---|
 
 Absolute integer value stored in little endian convention. Additional type info says how much octets follows (1 - 8).
 
 ### String
 
-|00100 | XXX | data-size (0-7 means 1-8 octets) | data (data-size octets) |
+| 00100 | XXX | _data-size (0-7 means 1-8 octets)_ | _data (data-size octets)_ |
 |---|---|---|---|
 
 UTF-8 encoded not null terminated strings without any escaping. Additonal info specifies length of data-size field.
 
 ### Binary
 
-| 00110 | XXX | data-size (0-7 means 1-8 octets) | data (data-size octets) |
+| 00110 | XXX | _data-size (0-7 means 1-8 octets)_ | _data (data-size octets)_ |
 |---|---|---|---|
 
 Binary data are sent as they are. Exact number of octets is stored data-size field. No encoding is used. This type maps to Base64 data type of XML-RPC.
@@ -46,24 +46,23 @@ Null data type, carrying no value.
 
 ### Struct
 
-| 01010 | XXX | num-members (0-7 means 1-8 octets) |
+| 01010 | XXX | _num-members (0-7 means 1-8 octets)_ |
 |---|---|---|
 
 
 Followed by ```num-members``` times:
 
-| name-size (1 octet) | name (1-255 octets) | VALUE |
+| _name-size (1 octet)_ | _name (1-255 octets)_ | VALUE |
 |---|---|---|
 Member name is encoded in the UTF-8 encoding.
 
 ### Array
 
-| 01011 | XXX | num-items (0-7 means 1-8 octets) |
+| 01011 | XXX | _num-items (0-7 means 1-8 octets)_ |
 |---|---|---|
 
-Followed by ```num-members``` times:
+Followed by ```num-members``` times ```VALUE```
 
-```VALUE```
 
 ## The FastRPC protocol 1.0 specification
 
@@ -76,7 +75,7 @@ Every (non-)data type begins with just one octet. This octet identifies the type
 
 ### Integer
 
-| 00001 | XXX | data (1-4 means 1-4 octets)
+| 00001 | XXX | _data (1-4 means 1-4 octets)_ |
 |---|---|---|
 
 Signed integer value stored in little endian convention. Additional type info says how much octets follows (1, 2, 3 or 4).
@@ -90,7 +89,7 @@ Value is stored in the least significant bit of type definition octet (bit marke
 
 ### Double
 
-| 00011 | 000 | data (8 octets)
+| 00011 | 000 | _data (8 octets)_ |
 |---|---|---|
 
 Floating-point number in double precision as specified by the IEEE 754 standard. The additional type info should by always zero.
@@ -120,54 +119,54 @@ Unix timestamp is stored in little endian order like integer. Other values are i
 
 ### Binary
 
-| 00110 | XXX | data-size (1-4 means 1-4 octets) | data (data-size octets) |
+| 00110 | XXX | _data-size (1-4 means 1-4 octets)_ | _data (data-size octets)_ |
 |---|---|---|---|
 
 Binary data are sent as they are. Exact number of octets is stored data-size field. No encoding is used. This type maps to Base64 data type of XML-RPC.
 
 ## Struct
 
-| 01010 | XXX | num-members (1-4 means 1-4 octets) |
+| 01010 | XXX | _num-members (1-4 means 1-4 octets)_ |
 |---|---|---|
 
 Followed by ```num-members``` *:
 
-| name-size (1 octet) | name (1-255 octets) | VALUE |
+| _name-size (1 octet)_ | _name (1-255 octets)_ | VALUE |
 |---|---|---|
 
 Member name is encoded in the UTF-8 encoding.
 
 ### Array
 
-| 01011 | XXX | num-items (1-4 means 1-4 octets) |
+| 01011 | XXX | _num-items (1-4 means 1-4 octets)_ |
 |---|---|---|
 
-Followed by ```num-items``` * VALUE
+Followed by ```num-items``` times ```VALUE```
 
 ### Non-data types
 
 Every non-data type represents complex data structure returned by the server or sent by the client. Data always start with magic ("CALL" in hex) and protocol version (major/minor octet pair)
 
-|0xCA|0x11|version major|version minor|
+| _0xCA_ | _0x11_ | _version major_ | _version minor_ |
 |---|---|---|---|
 
 ### Method call
 
-|01101|000| name-size (1 octet) | name (1-255 octets) | PARAMETERS |
+| 01101| 000 | _name-size (1 octet)_ | _name (1-255 octets)_ | PARAMETERS |
 |---|---|---|---|---|
 
 Method parameters are encoded as a series of values although XML-RPC has a distinct data type for them. Method name should be in the UTF-8 encoding. Additional type info should be zero.
 
 ### Method reponse
 
-| 01110 | 000 | VALUE |
+| 01110 | 000 | _VALUE_ |
 |---|---|---|
 
 Method is allowed to return just one value. Additional type info should be zero.
 
 ### Fault reponse
 
-| 01111 | 000 | INT (fault number) | STRING (fault message) |
+| 01111 | 000 | _INT (fault number)_ | _STRING (fault message)_ |
 |---|---|---|---|
 
 Additional type info should be zero.
