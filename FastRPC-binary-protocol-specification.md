@@ -25,7 +25,7 @@ ZigZag encoding uses LSB for sign storage, the value of the signed integer is sh
 |---|---|---|
 
 ### DateTime
-DateTime field now contains full 64bit timestamp in place of the original 32bit timestamp. The overall length of the data part is not 14 octets, plus one octet containing the type info.
+DateTime field now contains full 64bit timestamp in place of the original 32bit timestamp. The overall length of the data part is now 14 octets, plus one octet containing the type info.
 
 | 00101 | 000 | zone (8b) | unix timestamp (64b) | week day (3b) | sec (6b) | min (6b) | hour (5b) | day (5b) | month (4b) | year (11b) |
 |---|---|---|---|---|---|---|---|---|---|---|
