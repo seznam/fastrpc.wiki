@@ -6,7 +6,7 @@ This article describes the major changes in the version 8.0 of the fastrpc libra
 
 * Implemented revision 3.0 of the binary protocol, which changes the datetime wire format and integer wire format. For more information, consult [[Binary protocol specification|FastRPC binary protocol specification]]. Disabled by default. To enable, force the version 3 major via ProtocolVersion object supplied to ServerProxy constructor's Config_t parameter
   * Notably, if the 3.0 or higher protocol revision is enforced, the datetime transfers whole 64bit time_t timestamp
-  * The protocol change is not enabled by default to enable smooth transition to the new library version - we'll probably enable the protocol to be dafault in future releases of this library
+  * The protocol change is not enabled by default to enable smooth transition to the new library version - we'll probably set the protocol v3.0 as default in future releases of this library
 * Fixed a bug in XML protocol handling of faults - the parsing of string/int parameters was order-dependent
 * Fixed the code's use of signed char magic constants, so gcc 6.x is now usable
 * Changed the multicall result to be in line with normal usage - removes the enclosing array from individual results
