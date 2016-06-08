@@ -12,6 +12,7 @@ This article describes the major changes in the version 8.0 of the fastrpc libra
 * Changed the multicall result to be in line with normal usage - removes the enclosing array from individual results
 * Merged-in some of the notable frpc6 changes - namely the support to use custom headers from client (via ServerProxy_t)
 * Fixed method getUnMarshaledData on FRPC::TreeBuilder_t - now it does not return nullptr references, but throws Fault_t instead.
+* Fixed potential problem with exception parameters - now all formatting calls to exception constructors are behind a static ::format method.
 
 ### Changes to python library
 
