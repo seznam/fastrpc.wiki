@@ -11,6 +11,7 @@ This article describes the major changes in the version 8.0 of the fastrpc libra
 * Fixed the code's use of signed char magic constants, so gcc 6.x is now usable
 * Changed the multicall result to be in line with normal usage - removes the enclosing array from individual results
 * Merged-in some of the notable frpc6 changes - namely the support to use custom headers from client (via ServerProxy_t)
+* Fixed method getUnMarshaledData on FRPC::TreeBuilder_t - now it does not return nullptr references, but throws Fault_t instead.
 
 ### Changes to python library
 
