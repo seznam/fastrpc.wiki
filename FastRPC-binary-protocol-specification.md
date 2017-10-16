@@ -134,7 +134,7 @@ Floating-point number in double precision as specified by the IEEE 754 standard.
 | 00100 | XXX | data-size (1-4 means 1-4 octets) | data (data-size octets) |
 |---|---|---|---|
 
-UTF-8 encoded not null terminated strings without any escaping. Additonal info specifies length of data-size field.
+UTF-8 encoded not null terminated strings without any escaping. Additonal info specifies length of data-size field. Data-size field is stored in little endian octet order.
 
 ### Datetime
 
@@ -146,18 +146,37 @@ month is 1-12
 hour is 0-23
 min is 0-59
 sec is 0-59 (leap seconds not implemented)
-week dat is 0 (sunday) - 6 (saturday)
+week day is 0 (sunday) - 6 (saturday)
 unix timestamp is number of seconds from the Epox (1970-Jan-01 00:00:00 UTC)
 zone is specified as relative number of localtime hour quarters ((-128..+12) * 15 min) added to UTC
 
-Unix timestamp is stored in little endian order like integer. Other values are in the network order. Whole object always holds local time of specified timezone except the unix timestamp which is always in UTC. Unix timestamp is set to -1 (invalid) for dates outside Epoch.
+Binary octet order:
+
+| 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0010&nbsp;1000 | ZZZZ&nbsp;ZZZZ | UUUU&nbsp;UUUU | UUUU&nbsp;UUUU | UUUU&nbsp;UUUU | UUUU&nbsp;UUUU | SSSS&nbsp;SWWW | HMMM&nbsp;MMMS | dddd&nbsp;HHHH | yyym&nbsp;mmmd | yyyy&nbsp;yyyy |
+
+Legend (bit index numbers start at _0_, ranges are _inclusive_):
+
+ * Z - timezone
+ * U - unix timestamp
+ * S - seconds - split: first lowest bits **4..0**, then bit **5**
+ * W - weekday
+ * H - hours   - split: first lowest bit **0**, then bits **5..1**
+ * M - minutes
+ * d - day of month - split: first lowest bits **3..0**, then bit **4**
+ * m - month
+ * y - year - split: first the lowest bits **2..0**, then the rest **10..3**
+
+
+All values are stored in little endian order. Where split, the lowest bits take precedence. Whole object always holds local time of specified timezone except the unix timestamp which is always in UTC. Unix timestamp is set to -1 (invalid) for dates outside Epoch.
 
 ### Binary
 
 | 00110 | XXX | _data-size (1-4 means 1-4 octets)_ | _data (data-size octets)_ |
 |---|---|---|---|
 
-Binary data are sent as they are. Exact number of octets is stored data-size field. No encoding is used. This type maps to Base64 data type of XML-RPC.
+Binary data are sent as they are. Exact number of octets is stored data-size field. No encoding is used. This type maps to Base64 data type of XML-RPC. Data-size field is stored in little endian octet order.
 
 ## Struct
 
