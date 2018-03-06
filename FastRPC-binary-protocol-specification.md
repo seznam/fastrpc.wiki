@@ -31,7 +31,7 @@ DateTime field now contains full 64bit timestamp in place of the original 32bit 
 |---|---|---|---|---|---|---|---|---|---|---|
 
 
-## The FastRPC protocol 2.0 extension specification
+## The FastRPC protocol 2.x extension specification
 
 FastRPC 2.0 uses two new integer types (Integer8 positive and Integer8 negative) instead old integer.
 
@@ -78,6 +78,7 @@ Binary data are sent as they are. Exact number of octets is stored data-size fie
 |---|---|
 
 Null data type, carrying no value.
+Note: Null was added in protocol revision 2.1 and does not work with protocol v. 2.0
 
 ### Struct
 
