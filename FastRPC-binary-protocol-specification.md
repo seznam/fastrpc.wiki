@@ -78,6 +78,7 @@ Binary data are sent as they are. Exact number of octets is stored data-size fie
 |---|---|
 
 Null data type, carrying no value.
+
 Note: Null was added in protocol revision 2.1 and does not work with protocol v. 2.0
 
 ### Struct
