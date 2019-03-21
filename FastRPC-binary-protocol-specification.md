@@ -180,7 +180,7 @@ All values are stored in little endian order. Where split, the lowest bits take 
 
 Binary data are sent as they are. Exact number of octets is stored data-size field. No encoding is used. This type maps to Base64 data type of XML-RPC. Data-size field is stored in little endian octet order.
 
-## Struct
+### Struct
 
 | 01010 | XXX | _num-members (1-4 means 1-4 octets)_ |
 |---|---|---|
