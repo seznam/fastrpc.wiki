@@ -17,6 +17,7 @@ Specification changes (describe the existing behaviour, valid for all revisions)
 * Version negotiation rules are specified; negotiation of the response version via the HTTP Accept header is proposed.
 * The DateTime zone sign of revisions 1.0 - 3.0 is corrected (quarter-hours west of UTC).
 * Little endian octet order is stated for all multioctet numbers; typos are fixed.
+* The Integer range, ZigZag encoding and unsigned lengths are stated precisely; test vectors are added.
 
 ### Removed types
 
@@ -144,7 +145,12 @@ FastRPC protocol revision 3.0 introduces two changes to the protocol - integer u
 
 The integer value is unified again under the originally used type ```00001b```, but uses zig-zag encoding for the value to avoid long octet streams for negative values. The Integer8 types are deprecated, still handled, but should not be present in the stream.
 
-ZigZag encoding uses LSB for sign storage, the value of the signed integer is shifted left by one bit, and bitwise negated in case of negative integers.
+ZigZag encoding uses LSB for sign storage. A signed integer n is encoded as an unsigned 64bit integer:
+
+* ```2n``` when n >= 0,
+* ```-2n - 1``` when n < 0.
+
+These are mathematical expressions, not instructions for signed arithmetic: computing them with signed 64bit operations overflows (e.g. ```-n``` for -2^63). Implementations usually compute ```(n << 1) ^ (n >> 63)``` on the bit pattern, with the left shift done on an unsigned type.
 
 | Value | Encoded Value |
 |---|---|
@@ -156,11 +162,24 @@ ZigZag encoding uses LSB for sign storage, the value of the signed integer is sh
 | 3 | 6 |
 | -3 | 5 |
 | ... | ... |
+| 2^63-1 | 2^64-2 |
+| -2^63 | 2^64-1 |
 
 ### Integer
 
 | 00001 | NLEN | _data (zigzag encoded signed integer, NLEN + 1 octets)_ |
 |---|---|---|
+
+Integer is a signed 64bit integer, its range is -2^63 to 2^63-1.
+
+Examples:
+
+| Value | Encoded |
+|---|---|
+| 0 | ```08 00``` |
+| -1 | ```08 01``` |
+| 2^63-1 | ```0F FE FF FF FF FF FF FF FF``` |
+| -2^63 | ```0F FF FF FF FF FF FF FF FF``` |
 
 ### DateTime
 DateTime field now contains full 64bit timestamp in place of the original 32bit timestamp. The overall length of the data part is now 14 octets, plus one octet containing the type info.
@@ -178,7 +197,7 @@ The main change, compared to protocol 1.0, is the use of Add field to encode int
 |Type: 5 bits | NLEN (3 bits) | _LEN (NLEN+1 octets)_ |
 |---|---|---|
 
-LEN is stored as an integer with all the zero bytes starting from MSB being cut off. 
+LEN is stored as an integer with all the zero bytes starting from MSB being cut off. Lengths and counts are unsigned integers (0 to 2^64-1). A NLEN larger than needed means additional zero octets at the most significant (last) end.
 
 Example: number ```256``` is stored as ```0x39 0x00 0x01``` in stream.
 
