@@ -87,21 +87,21 @@ Encoders must not send the same member name twice in one struct. A decoder recei
 
 The protocol version is carried in the header of every message (```0xCA 0x11 0x04 0x00``` for revision 4.0).
 
-* Decoders must reject messages with a protocol version they do not know; they must not fall back to the layout of another revision. A server rejects such a request before calling the method.
-* A server supporting revision 4.0 must still accept requests of revisions 1.0 - 3.0.
+* Decoders must reject messages with a protocol version they do not know or do not support; they must not fall back to the layout of another revision. A server rejects such a request before calling the method.
+* Servers and clients may drop support for older revisions. A server rejects a request in a revision it does not support in the same way as a request with an unknown protocol version.
 * A server responds in the major revision of the request, unless the client stated a higher revision it can decode (see HTTP transport below).
 * A server responding in a revision must accept requests in that revision.
-* Clients decode every revision up to the highest one they support.
+* A client must decode responses in the revision of its request and in every revision between it and the one it stated as the highest (see HTTP transport below).
 * The first request uses the configured revision; clients send revision 4.0 only when explicitly configured to do so (as with revision 3.0), since older servers reject unknown protocol versions. The client may use the revision of a response for its following requests.
 
 HTTP transport:
 
 * A client states the highest revision it can decode in the request: ```Accept: application/x-frpc; version=4.0```.
-* A server responds in a revision not higher than the one in ```Accept```. It should choose the highest revision it supports, but may choose a lower one.
-* A server rejects a request with an unknown protocol version with HTTP status ```415 Unsupported Media Type```.
+* A server responds in a revision not lower than the one of the request and not higher than the one in ```Accept```. It should choose the highest revision it supports, but may choose a lower one.
+* A server rejects a request with an unknown or unsupported protocol version with HTTP status ```415 Unsupported Media Type```.
 * Older servers ignore the ```version``` parameter and respond in the revision of the request, so the client keeps using the configured revision.
 
-Note (not part of the wire format): behind a load balancer, backends of different versions may serve the same client, e.g. during a deploy. A client that switched to a higher revision should go back to the configured one when a request is rejected as an unknown protocol version (HTTP ```415```), and retry it.
+Note (not part of the wire format): behind a load balancer, backends of different versions may serve the same client, e.g. during a deploy. A client that switched to a higher revision should go back to the configured one when a request is rejected as an unknown or unsupported protocol version (HTTP ```415```), and retry it.
 
 ### Interoperability with older revisions
 
