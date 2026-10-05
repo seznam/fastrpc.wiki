@@ -11,10 +11,11 @@ Wire format changes (against revision 3.0):
 * DateTime carries only the zone and the zigzag encoded timestamp, 3 - 10 octets instead of 15. The broken-down fields are gone.
 * Integer8 positive (```00111```) and Integer8 negative (```01000```) are removed; ```00001``` (zigzag) is the only Integer.
 * Every "should" becomes "must"; the decoder behaviour on malformed data is specified.
+* The response revision is negotiated via the HTTP Accept header (proposal).
 
 Specification changes (describe the existing behaviour, valid for all revisions):
 
-* Version negotiation rules are specified; negotiation of the response version via the HTTP Accept header is proposed.
+* Version negotiation rules are specified.
 * The DateTime zone sign of revisions 1.0 - 3.0 is corrected (quarter-hours west of UTC).
 * Little endian octet order is stated for all multioctet numbers; typos are fixed.
 * The Integer range, ZigZag encoding and unsigned lengths are stated precisely; test vectors are added.
@@ -125,9 +126,13 @@ The protocol version is carried in the header of every message (```0xCA 0x11 0x0
 
 HTTP transport:
 
-* A client states the highest revision it can decode in the request: ```Accept: application/x-frpc; version=4.0```.
+* A client states the highest revision it can decode in the request: ```Accept: application/x-frpc; version=4.0```. The ```version``` parameter is ```major.minor```, both decimal numbers 0 - 255. It may name a revision the server does not know (e.g. a newer one).
 * A server responds in a revision not lower than the one of the request and not higher than the one in ```Accept```. It should choose the highest revision it supports, but may choose a lower one.
+* Without the ```version``` parameter (no ```Accept``` header, no ```application/x-frpc``` media range, a wildcard such as ```*/*```, or a range with ```q=0```) the server responds in the revision of the request.
 * A server rejects a request with an unknown or unsupported protocol version with HTTP status ```415 Unsupported Media Type```.
+* A server rejects a request with HTTP status ```400 Bad Request``` when the ```version``` parameter is malformed, when more than one ```application/x-frpc``` media range carries it, or when it is lower than the revision of the request. The client must not retry such a request with another revision.
+* The response has ```Content-Type: application/x-frpc``` without parameters; the revision is given by the message header only.
+* All these checks happen before the method is called.
 * Older servers ignore the ```version``` parameter and respond in the revision of the request, so the client keeps using the configured revision.
 
 Note (not part of the wire format): behind a load balancer, backends of different versions may serve the same client, e.g. during a deploy. A client that switched to a higher revision should go back to the configured one when a request is rejected as an unknown or unsupported protocol version (HTTP ```415```), and retry it.
