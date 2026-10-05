@@ -14,7 +14,7 @@ Wire format changes (against revision 3.0):
 
 Specification changes (describe the existing behaviour, valid for all revisions):
 
-* Version negotiation rules are specified; advertising of the supported versions is proposed.
+* Version negotiation rules are specified; negotiation of the response version via the HTTP Accept header is proposed.
 * The DateTime zone sign of revisions 1.0 - 3.0 is corrected (quarter-hours west of UTC).
 * Little endian octet order is stated for all multioctet numbers; typos are fixed.
 
@@ -87,11 +87,21 @@ Encoders must not send the same member name twice in one struct. A decoder recei
 
 The protocol version is carried in the header of every message (```0xCA 0x11 0x04 0x00``` for revision 4.0).
 
-* Decoders must reject messages with a protocol version they do not know; they must not fall back to the layout of another revision.
-* A server supporting revision 4.0 must still accept requests of revisions 1.0 - 3.0 and must respond in the major revision of the request.
-* Clients send revision 4.0 only when explicitly configured to do so (as with revision 3.0), since older servers reject unknown protocol versions.
+* Decoders must reject messages with a protocol version they do not know; they must not fall back to the layout of another revision. A server rejects such a request before calling the method.
+* A server supporting revision 4.0 must still accept requests of revisions 1.0 - 3.0.
+* A server responds in the major revision of the request, unless the client stated a higher revision it can decode (see HTTP transport below).
+* A server responding in a revision must accept requests in that revision.
+* Clients decode every revision up to the highest one they support.
+* The first request uses the configured revision; clients send revision 4.0 only when explicitly configured to do so (as with revision 3.0), since older servers reject unknown protocol versions. The client may use the revision of a response for its following requests.
 
-Note (not part of the wire format): clients cannot find out which revisions a server supports, so each upgrade needs every client configured. Servers should advertise the supported revisions in an HTTP response header, e.g. ```X-FastRPC-Versions: 2.1, 3.0, 4.0``` (the header name is a proposal). A client may then use the highest revision supported by both sides for its following calls, while the first call uses the configured (or default) revision.
+HTTP transport:
+
+* A client states the highest revision it can decode in the request: ```Accept: application/x-frpc; version=4.0```.
+* A server responds in a revision not higher than the one in ```Accept```. It should choose the highest revision it supports, but may choose a lower one.
+* A server rejects a request with an unknown protocol version with HTTP status ```415 Unsupported Media Type```.
+* Older servers ignore the ```version``` parameter and respond in the revision of the request, so the client keeps using the configured revision.
+
+Note (not part of the wire format): behind a load balancer, backends of different versions may serve the same client, e.g. during a deploy. A client that switched to a higher revision should go back to the configured one when a request is rejected as an unknown protocol version (HTTP ```415```), and retry it.
 
 ### Interoperability with older revisions
 
