@@ -14,7 +14,6 @@ Wire format changes (against revision 3.0):
 
 Specification changes (describe the existing behaviour, valid for all revisions):
 
-* FRPS data streams are documented.
 * Version negotiation rules are specified; advertising of the supported versions is proposed.
 * The DateTime zone sign of revisions 1.0 - 3.0 is corrected (quarter-hours west of UTC).
 * Little endian octet order is stated for all multioctet numbers; typos are fixed.
@@ -66,31 +65,6 @@ Examples:
 | 1969-07-20 20:17:40 +00:00 | -14182940 | 0 | ```2B 00 37 D4 B0 01``` |
 | 1600-01-01 00:00:00 +00:00 | -11676096000 | 0 | ```2C 00 FF 2B E6 6F 05``` |
 
-### Data streams
-
-A message sent with HTTP ```Content-Type: application/x-frps``` (FRPS) may carry raw data chunks besides the values. A message sent with ```Content-Type: application/x-frpc``` must not contain them, and decoders must reject the chunk and the end of stream types there.
-
-Data chunk:
-
-| 00000 | LLEN (3 bits) | _data-size (2, 4 or 8 octets)_ | _data (data-size octets)_ |
-|---|---|---|---|
-
-LLEN ```001```, ```010``` and ```011``` mean a data-size field of 2, 4 and 8 octets, stored in little endian octet order. Decoders must reject LLEN ```100``` - ```111``` and data-size 0.
-
-End of stream:
-
-| 00000 | 000 |
-|---|---|
-
-Rules:
-
-* A data chunk may appear at any place where a type octet of a value is expected (method parameter, array item, struct member value, method response value) and after the last value of the message. It must not appear in place of a struct member name.
-* The data of all chunks of a message form one byte stream, in the order of the chunks. It is independent of the values the chunks are interleaved with.
-* The end of stream is optional; the end of the HTTP body ends the message as well. Decoders must reject any data after the end of stream.
-* A Fault (```01111 000``` + Integer + String) may appear in place of any value of an FRPS message. It aborts the message: the decoder reports the fault, and must reject any data after it.
-
-Data streams are not new in revision 4.0; implementations use the same encoding with revisions 1.0 - 3.0.
-
 ### Strictness
 
 Decoders must reject a revision 4.0 message when:
@@ -98,7 +72,7 @@ Decoders must reject a revision 4.0 message when:
 * The additional type info is not zero where the type does not use it (Double, Null, Method call, Method response, Fault response).
 * Boolean has additional type info other than ```000``` or ```001```.
 * A struct member name or method name is empty (name-size 0).
-* A Method response contains other than exactly one value (data chunks aside).
+* A Method response contains other than exactly one value.
 * A Fault response is not followed by exactly an Integer and a String, or any data follows them.
 * A length, count or data-size points past the end of the message (the message is truncated).
 * Any unknown or reserved type code is found.
