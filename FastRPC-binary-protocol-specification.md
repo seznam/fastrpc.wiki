@@ -164,8 +164,9 @@ Note (not part of the wire format): a client that uses the revision of a respons
 
 Implementations converting a DateTime between revisions (e.g. a proxy, or an application that received the value in one revision and sends it in another) follow these rules:
 
-* **From 1.0 - 3.0 to 4.0:** take the unix timestamp and the zone, ignore the broken-down fields. If the unix timestamp is -1 in a 1.0 - 2.x message, compute the timestamp from the broken-down fields and the zone instead.
-* **From 4.0 to 1.0 - 3.0:** compute the broken-down fields from the timestamp and the zone. Encoders must fail for years outside 1600 - 3647, which the old layout cannot hold. In revisions 1.0 - 2.x, the unix timestamp is set to -1 when it does not fit 32 bits.
+* **From 1.0 - 3.0 to 4.0:** take the unix timestamp and the zone, ignore the broken-down fields. If the unix timestamp is -1 in a 1.0 - 2.x message, compute the timestamp from the broken-down fields and the zone instead: ```timestamp = local + zone * 15 * 60```, where ```local``` is given by the fields in the proleptic Gregorian calendar. The week day is ignored. The conversion fails when the fields do not form a valid date and time (e.g. month 0 or February 30).
+* **From 1.0 - 3.0 to 4.0:** the conversion fails when the zone is outside ```-56``` - ```+48```; the zone is never changed.
+* **From 4.0 to 1.0 - 3.0:** compute the broken-down fields from the timestamp and the zone. Encoders must fail for years outside 1600 - 3647, which the old layout cannot hold. In revisions 1.0 - 2.x, the unix timestamp is set to -1 when it does not fit a signed 32bit integer.
 
 ## The FastRPC protocol 3.0 extension specification
 
