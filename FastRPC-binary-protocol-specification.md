@@ -65,6 +65,34 @@ Examples:
 | 1969-07-20 20:17:40 +00:00 | -14182940 | 0 | ```2B 00 37 D4 B0 01``` |
 | 1600-01-01 00:00:00 +00:00 | -11676096000 | 0 | ```2C 00 FF 2B E6 6F 05``` |
 
+### Message structure
+
+A revision 4.0 message is exactly one method call, method response or fault response. The grammar uses ABNF ([RFC 5234](https://www.rfc-editor.org/rfc/rfc5234)); every terminal is one octet.
+
+```abnf
+message         = header body
+header          = %xCA %x11 version-major version-minor
+version-major   = %x04
+version-minor   = %x00
+body            = method-call / method-response / fault-response
+method-call     = %x68 name *value          ; parameters up to the end of the message
+method-response = %x70 value
+fault-response  = %x78 integer string
+name            = name-size 1*255OCTET      ; name-size (%x01-FF) octets of UTF-8
+name-size       = %x01-FF
+value           = integer / boolean / double / string / datetime
+                / binary / null / struct / array
+struct          = struct-type num-members *member  ; exactly num-members members
+member          = name value
+array           = array-type num-items *value      ; exactly num-items values
+```
+
+The data types (```integer``` ... ```array```, ```struct-type```, ```num-members```, ```array-type```, ```num-items```) are encoded as described in their sections.
+
+* Struct members and Array items are values; the Method call, Method response and Fault response types appear only at the top level.
+* The message boundary comes from the transport: over HTTP the message is the whole HTTP body (after removing any ```Content-Encoding```, e.g. gzip or deflate). Other transports must carry the message length.
+* The parameters of a method call continue up to the end of the message.
+
 ### Strictness
 
 Decoders must reject a revision 4.0 message when:
@@ -72,8 +100,8 @@ Decoders must reject a revision 4.0 message when:
 * The additional type info is not zero where the type does not use it (Double, Null, Method call, Method response, Fault response).
 * Boolean has additional type info other than ```000``` or ```001```.
 * A struct member name or method name is empty (name-size 0).
-* A Method response contains other than exactly one value.
-* A Fault response is not followed by exactly an Integer and a String, or any data follows them.
+* The message is shorter than the header, or it does not start with the magic ```0xCA 0x11```.
+* The message is not exactly one method call, method response or fault response as described in Message structure (e.g. a non-data type in place of a value, or any data after the response value or the fault).
 * A length, count or data-size points past the end of the message (the message is truncated).
 * Any unknown or reserved type code is found.
 
