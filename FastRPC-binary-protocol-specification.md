@@ -114,13 +114,13 @@ Encoders must not send the same member name twice in one struct. A decoder recei
 
 ### Protocol version negotiation
 
-The protocol version is carried in the header of every message (```0xCA 0x11 0x04 0x00``` for revision 4.0).
+The protocol version is carried in the header of every message (```0xCA 0x11 0x04 0x00``` for revision 4.0). A revision is the (major, minor) pair of the header; revisions are ordered by major, then by minor. The revisions defined by this specification are 1.0, 2.0, 2.1, 3.0 and 4.0.
 
 * Decoders must reject messages with a protocol version they do not know or do not support; they must not fall back to the layout of another revision. A server rejects such a request before calling the method.
 * Servers and clients may drop support for older revisions. A server rejects a request in a revision it does not support in the same way as a request with an unknown protocol version.
-* A server responds in the major revision of the request, unless the client stated a higher revision it can decode (see HTTP transport below).
+* A server responds in the revision of the request (both major and minor), unless the client stated a higher revision it can decode (see HTTP transport below).
 * A server responding in a revision must accept requests in that revision.
-* A client must decode responses in the revision of its request and in every revision between it and the one it stated as the highest (see HTTP transport below).
+* A client must decode responses in the revision of its request and in every revision defined by this specification between it and the one it stated as the highest (see HTTP transport below).
 * The first request uses the configured revision; clients send revision 4.0 only when explicitly configured to do so (as with revision 3.0), since older servers reject unknown protocol versions. The client may use the revision of a response for its following requests.
 
 HTTP transport:
