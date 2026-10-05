@@ -130,12 +130,12 @@ HTTP transport:
 * A server responds in a revision not lower than the one of the request and not higher than the one in ```Accept```. It should choose the highest revision it supports, but may choose a lower one.
 * Without the ```version``` parameter (no ```Accept``` header, no ```application/x-frpc``` media range, a wildcard such as ```*/*```, or a range with ```q=0```) the server responds in the revision of the request.
 * A server rejects a request with an unknown or unsupported protocol version with HTTP status ```415 Unsupported Media Type```.
-* A server rejects a request with HTTP status ```400 Bad Request``` when the ```version``` parameter is malformed, when more than one ```application/x-frpc``` media range carries it, or when it is lower than the revision of the request. The client must not retry such a request with another revision.
+* A server rejects a request with HTTP status ```400 Bad Request``` when the ```version``` parameter is malformed, when more than one ```application/x-frpc``` media range carries it, or when it is lower than the revision of the request.
 * The response has ```Content-Type: application/x-frpc``` without parameters; the revision is given by the message header only.
 * All these checks happen before the method is called.
 * Older servers ignore the ```version``` parameter and respond in the revision of the request, so the client keeps using the configured revision.
 
-Note (not part of the wire format): behind a load balancer, backends of different versions may serve the same client, e.g. during a deploy. A client that switched to a higher revision should go back to the configured one when a request is rejected as an unknown or unsupported protocol version (HTTP ```415```), and retry it.
+Note (not part of the wire format): a client that uses the revision of a response for its following requests may reach an older backend of the same service (e.g. behind a load balancer during a deploy) and get its request rejected. Clients must report such an error and must not retry the request automatically in another revision. Services should upgrade all backends before their clients start using the higher revision.
 
 ### Interoperability with older revisions
 
