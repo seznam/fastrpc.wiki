@@ -12,6 +12,7 @@ Wire format changes (against revision 3.0):
 * Integer8 positive (```00111```) and Integer8 negative (```01000```) are removed; ```00001``` (zigzag) is the only Integer.
 * Every "should" becomes "must"; the decoder behaviour on malformed data is specified.
 * The response revision is negotiated via the HTTP Accept header (proposal).
+* Fault codes of the protocol layer and decoder limits are specified.
 
 Specification changes (describe the existing behaviour, valid for all revisions):
 
@@ -112,6 +113,26 @@ Encoders must not produce such messages. Encoders should use the minimal NLEN fo
 Encoders must send Strings, struct member names and method names as well-formed UTF-8 (no overlong encodings, no surrogate code points), and must not send U+0000 in struct member names and method names. Decoders are not required to validate it; they may pass the octets through as they are, or reject the message, but must not replace or drop any octets. All lengths count octets, not characters.
 
 Encoders must not send the same member name twice in one struct. A decoder receiving it must not reject the message; the last member with that name wins. Decoders are not required to detect duplicates. Names are equal when their octets are equal (no case folding, no Unicode normalization).
+
+Limits: decoders may limit the message size, String and Binary size, the number of items and members, and the nesting depth. Every implementation must support a nesting depth of at least 1024. A message over a limit is not malformed; a server rejects it with a Fault response ```-509``` (over HTTP it may reject an oversized body with ```413 Content Too Large``` before reading it). Before allocating, a decoder must check that a count or length fits the rest of the message (each value takes at least 1 octet, each struct member at least 3), comparing with the remaining octets rather than computing ```position + length```.
+
+### Fault codes
+
+FastRPC implementations report errors of the protocol layer with these fault codes. Codes -500 to -599 are reserved for FastRPC implementations; applications must not send them. Clients must not rely on the fault message text.
+
+| Code | Name | Meaning |
+|---|---|---|
+| -500 | Internal error | The method failed with an unexpected error. |
+| -501 | Type error | The parameters have a wrong type or count. |
+| -502 | Index error | A required struct member or array item of the parameters is missing. |
+| -503 | Parse error | The request is malformed (see Strictness). |
+| -504 | | Reserved. |
+| -505 | | Reserved. |
+| -506 | No such method | The method is not known to the server. |
+| -507 | | Reserved. |
+| -508 | | Reserved. |
+| -509 | Limit exceeded | The request is well-formed, but exceeds a limit of the server (see Limits). |
+| -510 | Invalid UTF-8 | The request contains invalid UTF-8 and the server validates it. |
 
 ### Protocol version negotiation
 
