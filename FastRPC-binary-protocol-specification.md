@@ -37,7 +37,7 @@ The overall length is NLEN + 3 octets (3 - 10), including the octet with the typ
 The Additional type info is NLEN (it was always ```000``` in revisions 1.0 - 3.0). The type octet alone therefore does not tell the DateTime layout; decoders select the layout by the protocol version of the message.
 
 * **unix timestamp** is the number of seconds since the Epoch (1970-Jan-01 00:00:00 UTC), a signed 64bit integer stored in zigzag encoding (see revision 3.0 Integer) in little endian octet order with all the zero octets starting from MSB cut off. Encoders should use the minimal NLEN, decoders must accept any NLEN. Every value is valid, there is no "invalid" value (revisions 1.0 - 2.x used -1 for that). Leap seconds are not represented.
-* **zone** is a signed 8bit integer (two's complement) - the offset of the local time in quarter-hours **west** of UTC (the sign convention of POSIX ```timezone```, as implemented by all known FastRPC libraries). Valid values are ```-56``` (UTC+14:00) to ```+48``` (UTC-12:00). Decoders must reject other values as a malformed message.
+* **zone** is a signed 8bit integer (two's complement) - the offset of the local time in quarter-hours **west** of UTC (the sign convention of POSIX ```timezone```, as implemented by all known FastRPC libraries). Valid values are ```-56``` (UTC+14:00) to ```+48``` (UTC-12:00). Decoders must reject other values as a malformed message. An encoder whose offset is not a whole number of quarter-hours (e.g. historical local mean times) keeps the timestamp exact and rounds the offset toward zero to whole quarter-hours (as libfastrpc does in revisions 1.0 - 3.0). The local time computed by the receiver then differs from the original by less than 15 minutes.
 
 The local time of the value is:
 
@@ -45,9 +45,11 @@ The local time of the value is:
 local = timestamp - zone * 15 * 60
 ```
 
+Receivers compute ```local``` without overflowing; a value whose local time does not fit is not representable (see below).
+
 Receivers that need the broken-down fields compute them from ```local``` in the proleptic Gregorian calendar, without any timezone database (the zone is a fixed offset, not a region; DST is already applied by the sender).
 
-A decoder whose native date type cannot hold the received value (e.g. Python ```datetime``` covers years 1 - 9999, JavaScript ```Date``` covers ±8.64e15 ms) must fail with an error; it must not clamp or wrap the value.
+A decoder whose native date type cannot hold the received value, both the instant and its local time with the zone (e.g. Python ```datetime``` covers years 1 - 9999, JavaScript ```Date``` covers ±8.64e15 ms), must fail with an error; it must not clamp or wrap the value.
 
 Binary octet order (NLEN = 3):
 
