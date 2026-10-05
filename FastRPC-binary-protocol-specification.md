@@ -109,7 +109,7 @@ Encoders must not produce such messages. Encoders should use the minimal NLEN fo
 
 Encoders must send Strings, struct member names and method names as well-formed UTF-8 (no overlong encodings, no surrogate code points), and must not send U+0000 in struct member names and method names. Decoders are not required to validate it; they may pass the octets through as they are, or reject the message, but must not replace or drop any octets. All lengths count octets, not characters.
 
-Encoders must not send the same member name twice in one struct. A decoder receiving it must not reject the message; the last member with that name wins.
+Encoders must not send the same member name twice in one struct. A decoder receiving it must not reject the message; the last member with that name wins. Decoders are not required to detect duplicates. Names are equal when their octets are equal (no case folding, no Unicode normalization).
 
 ### Protocol version negotiation
 
