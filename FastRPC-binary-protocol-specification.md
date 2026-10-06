@@ -39,6 +39,8 @@ The Additional type info is NLEN (it was always ```000``` in revisions 1.0 - 3.0
 * **unix timestamp** is the number of seconds since the Epoch (1970-Jan-01 00:00:00 UTC), a signed 64bit integer stored in zigzag encoding (see revision 3.0 Integer) in little endian octet order with all the zero octets starting from MSB cut off. Encoders should use the minimal NLEN, decoders must accept any NLEN. Every value is valid, there is no "invalid" value (revisions 1.0 - 2.x used -1 for that). Leap seconds are not represented.
 * **zone** is a signed 8bit integer (two's complement) - the offset of the local time in quarter-hours **west** of UTC (the sign convention of POSIX ```timezone```, as implemented by libfastrpc, pyfastrpc and the JavaScript library). Valid values are ```-56``` (UTC+14:00) to ```+48``` (UTC-12:00). Decoders must reject other values as a malformed message. An encoder whose offset is not a whole number of quarter-hours (e.g. historical local mean times) keeps the timestamp exact and rounds the offset toward zero to whole quarter-hours (as libfastrpc does in revisions 1.0 - 3.0). The local time computed by the receiver then differs from the original by less than 15 minutes.
 
+Note: a value built from the timestamp only (seconds since the Epoch in UTC) has no other local time than UTC, so its zone is ```0```. Encoders must not fill in the zone of the machine they run on.
+
 The local time of the value is:
 
 ```
