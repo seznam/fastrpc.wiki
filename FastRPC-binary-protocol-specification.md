@@ -170,6 +170,8 @@ Implementations converting a DateTime between revisions (e.g. a proxy, or an app
 * **From 1.0 - 3.0 to 4.0:** the conversion fails when the zone is outside ```-56``` - ```+48```; the zone is never changed.
 * **From 4.0 to 1.0 - 3.0:** compute the broken-down fields from the timestamp and the zone. Encoders must fail for years outside 1600 - 3647, which the old layout cannot hold. In revisions 1.0 - 2.x, the unix timestamp is set to -1 when it does not fit a signed 32bit integer.
 
+These rules describe the correct conversion. Existing implementations of revisions 1.0 - 3.0 differ from them (e.g. libfastrpc computes the broken-down fields in the local time of the machine and recomputes the timestamp from them, whatever the zone says), and their peers rely on that behaviour. An implementation of revision 4.0 may therefore keep the existing behaviour of its implementation of revisions 1.0 - 3.0 when it reads or writes a message in such a revision; the rules above then apply only where a value is converted into or out of a revision 4.0 message.
+
 ## The FastRPC protocol 3.0 extension specification
 
 FastRPC protocol revision 3.0 introduces two changes to the protocol - integer unification and timestamp field enlargement in DateTime type.
