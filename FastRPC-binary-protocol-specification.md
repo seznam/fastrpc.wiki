@@ -17,7 +17,7 @@ Wire format changes (against revision 3.0):
 Specification changes (describe the existing behaviour, valid for all revisions):
 
 * Version negotiation rules are specified.
-* The DateTime zone sign of revisions 1.0 - 3.0 is corrected (quarter-hours west of UTC).
+* The DateTime zone sign of revisions 1.0 - 3.0 is documented as implementation-defined (implementations use both west and east of UTC); revision 4.0 defines it as west.
 * Little endian octet order is stated for all multioctet numbers; typos are fixed.
 * The Integer range, ZigZag encoding and unsigned lengths are stated precisely; test vectors are added.
 
@@ -166,8 +166,8 @@ Note (not part of the wire format): a client that uses the revision of a respons
 
 Implementations converting a DateTime between revisions (e.g. a proxy, or an application that received the value in one revision and sends it in another) follow these rules:
 
-* **From 1.0 - 3.0 to 4.0:** take the unix timestamp and the zone, ignore the broken-down fields. If the unix timestamp is -1 in a 1.0 - 2.x message, compute the timestamp from the broken-down fields and the zone instead: ```timestamp = local + zone * 15 * 60```, where ```local``` is given by the fields in the proleptic Gregorian calendar. The week day is ignored. The conversion fails when the fields do not form a valid date and time (e.g. month 0 or February 30).
-* **From 1.0 - 3.0 to 4.0:** the conversion fails when the zone is outside ```-56``` - ```+48```; the zone is never changed.
+* **From 1.0 - 3.0 to 4.0:** take the unix timestamp and the zone, ignore the broken-down fields. If the unix timestamp is -1 in a 1.0 - 2.x message, compute the timestamp from the broken-down fields and the zone (converted to the west convention, see the next rule) instead: ```timestamp = local + zone * 15 * 60```, where ```local``` is given by the fields in the proleptic Gregorian calendar. The week day is ignored. The conversion fails when the fields do not form a valid date and time (e.g. month 0 or February 30).
+* **From 1.0 - 3.0 to 4.0:** the zone of a 1.0 - 3.0 message has no defined sign (see revision 1.0 Datetime). The converter takes it in the sign convention of the implementation that produced the message, or uses ```0``` when that is not known. The conversion fails when the resulting zone is outside ```-56``` - ```+48```; the zone is never changed otherwise.
 * **From 4.0 to 1.0 - 3.0:** compute the broken-down fields from the timestamp and the zone. Encoders must fail for years outside 1600 - 3647, which the old layout cannot hold. In revisions 1.0 - 2.x, the unix timestamp is set to -1 when it does not fit a signed 32bit integer.
 
 These rules describe the correct conversion. Existing implementations of revisions 1.0 - 3.0 differ from them (e.g. libfastrpc computes the broken-down fields in the local time of the machine and recomputes the timestamp from them, whatever the zone says), and their peers rely on that behaviour. An implementation of revision 4.0 may therefore keep the existing behaviour of its implementation of revisions 1.0 - 3.0 when it reads or writes a message in such a revision; the rules above then apply only where a value is converted into or out of a revision 4.0 message.
@@ -344,7 +344,7 @@ week day is 0 (sunday) - 6 (saturday)
 unix timestamp is number of seconds from the Epoch (1970-Jan-01 00:00:00 UTC)
 zone is specified as relative number of localtime hour quarters ((-128..+12) * 15 min) added to UTC
 
-Note: all known implementations actually store the zone as quarter-hours **west** of UTC (POSIX ```timezone``` sign convention), i.e. local time = UTC - zone * 15 min; e.g. CET (UTC+01:00) is stored as ```-4```. See revision 4.0 DateTime.
+Note: implementations differ in the sign of the zone. libfastrpc, pyfastrpc, the JavaScript library and go/fastrpc store it as quarter-hours **west** of UTC (POSIX ```timezone``` sign convention), i.e. local time = UTC - zone * 15 min; e.g. CET (UTC+01:00) is stored as ```-4```. The Android library (SznHttpTools), the Kotlin Multiplatform library, java-fastrpc and corvus store it **east** of UTC, as the text above says; e.g. CET is stored as ```+4```. The sign is therefore implementation-defined in revisions 1.0 - 3.0. See revision 4.0 DateTime.
 
 Binary octet order:
 
